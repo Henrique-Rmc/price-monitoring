@@ -1,5 +1,5 @@
 declare type Post = {
     text: string;
-    number: string;
+    number: number;
     channel: string;
 }

@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "start": "node --env-file=.env dist/index.js",
+    "start": "tsc && node --env-file=.env dist/index.js",
     "dev": "tsc --watch",
     "type-check": "tsc --noEmit"
   },
@@ -17,11 +17,15 @@
   "author": "Luiz Mariz",
   "license": "MIT",
   "dependencies": {
+    "@types/puppeteer": "^5.4.7",
+    "better-sqlite3": "^12.4.1",
     "grammy": "^1.38.3",
-    "puppeteer": "^24.30.0"
+    "puppeteer": "^24.30.0",
+    "ts-node": "^10.9.2"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^20.0.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.9.3"
   }
 }

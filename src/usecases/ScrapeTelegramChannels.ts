@@ -1,3 +1,4 @@
+import { Page } from "puppeteer";
 import { PupeteerBrowser } from "../infrastructure/PupeteerBrowser";
 
 class ScrapeTelegramChannels {
@@ -13,6 +14,8 @@ class ScrapeTelegramChannels {
         const page = await browser.newPage();
         await page.goto(baseUrl + channelUrl);
         await page.waitForSelector("body > main > div > section > div");
+
+        await this.scrollToPosts(page, 60);
         
         const elements = await page.$$eval(
             "body > main > div > section > div",
@@ -22,9 +25,19 @@ class ScrapeTelegramChannels {
                 if (subDiv && subDiv.getAttribute("data-post")) {
                     text = subDiv.innerText || "";
                 }
+
+                const dataPost = subDiv?.getAttribute("data-post") || "";
+                let extractedNumber = "";
+                if (typeof dataPost === "string") {
+                    const parts = dataPost.split("/");
+                    if (parts.length === 2) {
+                        extractedNumber = parts[1];
+                    }
+                }
+                
                 return {
                     text: text,
-                    number: subDiv?.getAttribute("data-post") || "",
+                    number: parseInt(extractedNumber),
                     channel: channelUrl
                 } as Post;
             }),
@@ -33,7 +46,40 @@ class ScrapeTelegramChannels {
         await this.pupeteerBrowser.stop();
 
         return elements;
-    }   
+    }
+    
+    private async scrollToPosts(page: Page, totalPosts: number): Promise<void> {
+
+        let lastCount = 0;
+        let sameCountTries = 0;
+        while (true) {
+            const currentCount = await page.$$eval(
+                "body > main > div > section > div",
+                (divs) => divs.length
+            );
+            console.log(`currentCount: ${currentCount}, totalPosts: ${totalPosts}`);
+            if (currentCount >= totalPosts) {
+                break;
+            }
+            if (currentCount === lastCount) {
+                sameCountTries++;
+            } else {
+                sameCountTries = 0;
+            }
+            if (sameCountTries > 10) {
+                // Já tentamos várias vezes e não está aumentando, então vamos sair do loop
+                break;
+            }
+            lastCount = currentCount;
+
+            // Faz scroll para cima para carregar mais posts
+            await page.evaluate(() => {
+                // @ts-ignore
+                window.scrollTo(0, 0);
+            });
+            await new Promise(resolve => setTimeout(resolve, 500));
+        }
+    }
 }
 
 export { ScrapeTelegramChannels };

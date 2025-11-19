@@ -2,7 +2,7 @@ import puppeteer, { Browser } from "puppeteer";
 
 class PupeteerBrowser {
     private browser: Browser | null = null;
-
+    
     async start(): Promise<Browser> {
         if (this.browser) {
             return this.browser;
